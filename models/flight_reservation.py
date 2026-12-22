@@ -28,3 +28,20 @@ class FlightReservation:
                 f"user_id={self.__user_id}, flight={self.__flight}, "
                 f"seat_count={self.__seat_count}, status='{self.__status}', "
                 f"creation_date='{self.__creation_date}', total_amount={self.__total_amount})")
+
+    def _find_direct_flights(self, date, departure_airport, destination_airport):
+        """Find direct flights only."""
+        query = """
+            SELECT * FROM Flight 
+            WHERE dep_port = %s AND arri_port = %s AND DATE(dep_time) = %s
+        """
+        self.cursor.execute(query, (departure_airport, destination_airport, date))
+        return self.cursor.fetchall()
+    def find_flights(self, date, departure_airport, destination_airport):
+        """Find direct flights and possible connecting itineraries (max 2 stops)."""
+        direct_flights = self._find_direct_flights(date, departure_airport, destination_airport)
+
+        # Find possible connecting itineraries with a maximum of 2 stops
+        itineraries = self._find_itineraries(date, departure_airport, destination_airport, max_stops=2)
+
+        return direct_flights + itineraries
