@@ -1,9 +1,12 @@
-from models.auth import CLIAuthenticator 
-from controllers.user_controller import UserController  
+
+from models.auth import CLIAuthenticator
+from controllers.user_controller import UserController
+from controllers.flight_controller import FlightController
+
 
 def main():
-    auth = CLIAuthenticator()   # Initialize the command-line interface authenticator
-    user_controller = UserController() # Initialize the user controller
+    auth = CLIAuthenticator()  # Initialize the command-line interface authenticator
+    user_controller = UserController()   # Initialize the user controller
 
     # Prompt the user to log in or sign up
     while (user_controller.current_user==None):
@@ -14,8 +17,8 @@ def main():
         if choice == "1":
             user_controller.login()   # Attempt to log in
         elif choice == "2":
-            if (user_controller.signup()):   # Attempt to sign up;
-                if(user_controller.login()):  # if successful, proceed to log in
+            if (user_controller.signup()):     # Attempt to sign up;
+                if(user_controller.login()):   # if successful, proceed to log in
                     break
 
         elif choice == "3":
@@ -25,7 +28,7 @@ def main():
 
     # If login is successful, proceed with reservations
     if user_controller.current_user:
-        pass
+        flight_controller = FlightController()
 
         while True:
             # Display reservation options
@@ -44,11 +47,14 @@ def main():
             elif choice == "3":
                 print("Here to cancel flight reservations.")
             elif choice == "4":
-                print("Here to add new flight.")
+                flight_controller.add_flight()
             elif choice == "5":
-                print("Here to cancel a flight.")
+                flight_controller.delete_flight(user_controller.current_user)
             elif choice == "6":
                 break   # Exit the reservation system
             else:
-                print("Invalid choice, try again.") # Handle invalid input
+                print("Invalid choice, try again.")  # Handle invalid input
     return
+
+if __name__ == "__main__":
+    main()
